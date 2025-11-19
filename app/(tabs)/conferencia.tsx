@@ -60,6 +60,7 @@ export default function TabTwoScreen() {
         setStatus(String(response.data[0]?.status))
         setSubGrupo(String(response.data[0]?.codsubgrupo))
         setMarca(String(response.data[0]?.codmarca))
+        setMsg('')
       } else {
         setMsg(`Codigo ( ${codigo} ) não encontrado`)
       }
@@ -129,58 +130,58 @@ export default function TabTwoScreen() {
           <Text style={{color: '#000', fontWeight: '600', fontSize: 16}}>Pesquisar</Text>
         </TouchableOpacity>
       </View>
-        
-      {msg !== '' ?   
-      <View>
-        <View style={ style.item }>
-          <Text style={ style.textItem }>Código:</Text>
-          <Text style={ style.textItem }>{ativo.codigo}</Text>
-        </View>
-        
-        <View style={ style.item }>
-          <Text style={ style.textItem }>Descrição:</Text>
-          <Text style={ style.textItem }>{ativo.descricao}</Text>
-        </View>
-        
-        <View style={ style.item }>
-          <Text style={ style.textItem }>Centro de custo:</Text>
-          <Text style={ style.textItem }>{ativo.centrocusto}</Text>
-        </View>
-        
-        <View style={ style.item }>
-          <Text style={ style.textItem }>Sub-Grupo:</Text>
-          <Text style={ style.textItem }>{ativo.subgrupo}</Text>
-        </View>
-        
-        <View style={ style.item }>
-          <Text style={ style.textItem }>Marca:</Text>
-          <Text style={ style.textItem }>{ativo.marca}</Text>
-        </View>
-        
-        <View style={ style.item }>
-          <Text style={ style.textItem }>Status:</Text>
-          <Text style={ style.textItem }>{ativo.status}</Text>
-        </View>
-        
-        <View style={ style.item }>
-          <Text style={ style.textItem }>Encontrado?</Text>
-          <Switch 
-            value={achei}
-            onValueChange={(valor) => setAchei(valor)}
-            thumbColor={achei ? "#fff" : "#f4f3f4"}
-            trackColor={{ false: "#767577", true: "#11b8de" }} // opcional
-          />
-          <Text style={ style.textItem }>{achei ? 'Sim' : 'Não'}</Text>
-        </View>
 
-        <TouchableOpacity style={{ width: '100%', height: 50, alignItems: 'center', justifyContent: 'center', backgroundColor: '#919191', borderWidth: 1, borderColor: '#5c5b5b', borderRadius: 8 }}
-          onPress={updateAtivo}
-        >
-          <Text style={{color: '#000', fontWeight: '700', fontSize: 16}}>Atualizar Encontrado</Text>
-        </TouchableOpacity>
-      </View>
-      :
-      <Text>{msg}</Text>  
+      {msg !== '' ? 
+        <Text style={{color: '#a30000'}}>{ msg }</Text>  
+        :
+        <View>
+          <View style={ style.item }>
+            <Text style={ style.textItem }>Código:</Text>
+            <Text style={ style.textItem }>{ativo.codigo}</Text>
+          </View>
+          
+          <View style={ style.item }>
+            <Text style={ style.textItem }>Descrição:</Text>
+            <Text style={ style.textItem }>{ativo.descricao}</Text>
+          </View>
+          
+          <View style={ style.item }>
+            <Text style={ style.textItem }>Centro de custo:</Text>
+            <Text style={ style.textItem }>{ativo.centrocusto}</Text>
+          </View>
+          
+          <View style={ style.item }>
+            <Text style={ style.textItem }>Sub-Grupo:</Text>
+            <Text style={ style.textItem }>{ativo.subgrupo}</Text>
+          </View>
+          
+          <View style={ style.item }>
+            <Text style={ style.textItem }>Marca:</Text>
+            <Text style={ style.textItem }>{ativo.marca}</Text>
+          </View>
+          
+          <View style={ style.item }>
+            <Text style={ style.textItem }>Status:</Text>
+            <Text style={ style.textItem }>{ativo.status}</Text>
+          </View>
+          
+          <View style={ style.item }>
+            <Text style={ style.textItem }>Encontrado?</Text>
+            <Switch 
+              value={achei}
+              onValueChange={(valor) => setAchei(valor)}
+              thumbColor={achei ? "#fff" : "#f4f3f4"}
+              trackColor={{ false: "#767577", true: "#11b8de" }} // opcional
+            />
+            <Text style={ style.textItem }>{achei ? 'Sim' : 'Não'}</Text>
+          </View>
+
+          <TouchableOpacity style={{ width: '100%', height: 50, alignItems: 'center', justifyContent: 'center', backgroundColor: '#919191', borderWidth: 1, borderColor: '#5c5b5b', borderRadius: 8 }}
+            onPress={updateAtivo}
+          >
+            <Text style={{color: '#000', fontWeight: '700', fontSize: 16}}>Atualizar Encontrado</Text>
+          </TouchableOpacity>
+        </View>
       }
     </View>
   )
