@@ -4,7 +4,7 @@ import { Text, View } from '@/components/Themed';
 import { api } from '@/lib/api';
 import { ZeroLeft } from '@/lib/functions';
 import { useState } from 'react';
-import { Alert, StyleSheet, Switch, TextInput, TouchableOpacity } from 'react-native';
+import { Alert, Button, StyleSheet, Switch, TextInput, TouchableOpacity } from 'react-native';
 
 type TAtivo = {
   id: number
@@ -43,14 +43,25 @@ export default function TabTwoScreen() {
   const [scanned, setScanned] = useState(false);
   const [codigo, setCodigo] = useState("");
 
-  const handleBarCodeScanned = async ({ data }: BarcodeScanningResult) => {
-    if (scanned) return;
+  if (!permission) {
+    return <View />;
+  }
 
-    setScanned(true);
-    setCodigo(ZeroLeft(data,6))
-    
+  // Se ainda não pediu permissão
+  if (!permission.granted) {
+    return (
+      <View style={{ display:'flex', flex:1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8 }}>
+        <Text style={{ marginBottom: 10 }}>
+          O app precisa da sua permissão para acessar a câmera.
+        </Text>
+        <Button title="Conceder acesso" onPress={requestPermission} />
+      </View>
+    );
+  }
+
+  const pesquisaAtivo = async (codigoAtivo: string) => {
     try {
-      const response = await api.get(`ativos/buscaativo/${ZeroLeft(data, 6)}`)
+      const response = await api.get(`ativos/buscaativo/${codigoAtivo}`)
       if (response.data[0]) {
         setAtivo(response.data[0])
         setEncontrado(Boolean(response.data[0]?.encontrado))
@@ -61,17 +72,31 @@ export default function TabTwoScreen() {
         setSubGrupo(String(response.data[0]?.codsubgrupo))
         setMarca(String(response.data[0]?.codmarca))
         setMsg('')
+        setCodigo('')
       } else {
         setMsg(`Codigo ( ${codigo} ) não encontrado`)
       }
     } catch (err) {
       console.log('Erro: ', err)
     }
+  }
+
+  const handleScann = ({ data }: BarcodeScanningResult) => {
+    if (scanned) return;
+
+    setScanned(true);
+    setCodigo(ZeroLeft(data,6))
+    pesquisaAtivo(ZeroLeft(data,6))
 
     setTimeout(() => {
       setScanned(false)
     }, 1000);
-  };
+  }
+
+  const handleSearch = () => {
+    pesquisaAtivo(ZeroLeft(codigo,6))
+    setCodigo('')
+  }
 
   async function updateAtivo() {
     const dadosAtivo = {
@@ -106,7 +131,7 @@ export default function TabTwoScreen() {
         style={style.camera}
         autofocus="on"
         zoom={0}
-        onBarcodeScanned={scanned ? undefined : handleBarCodeScanned}
+        onBarcodeScanned={scanned ? undefined : handleScann}
         barcodeScannerSettings={{
           barcodeTypes: [
             "ean13", "ean8", "code128", "qr"            
@@ -125,7 +150,7 @@ export default function TabTwoScreen() {
           onChangeText={setCodigo}
         />
         <TouchableOpacity style={style.btnSearch}
-          onPress={() => handleBarCodeScanned}
+          onPress={handleSearch}
         >
           <Text style={{color: '#000', fontWeight: '600', fontSize: 16}}>Pesquisar</Text>
         </TouchableOpacity>
@@ -196,7 +221,7 @@ const style = StyleSheet.create({
     marginBottom: 16
   },
   camera: {
-    height: 160, 
+    height: 140, 
     borderWidth:2, 
     borderColor: '#7c7c7c', 
     borderRadius: 8

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "patrimonio_mobile",
+    "name": "PatrimonioCDL",
     "slug": "patrimonio_mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -22,7 +22,12 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "package": "com.suportecdl.patrimonio_mobile"
     },
     "web": {
       "bundler": "metro",
@@ -31,6 +36,14 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
       [
         "expo-camera",
         {
@@ -42,6 +55,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "c2fc833d-9282-4418-88c3-ab10a7755355"
+      }
     }
   }
 }
