@@ -1,13 +1,15 @@
-import { BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-camera';
-
 import { Text, View } from '@/components/Themed';
 import { api } from '@/lib/api';
 import { ZeroLeft } from '@/lib/functions';
-import { useState } from 'react';
+import { IConferencia } from '@/lib/interfaces';
+import { Picker } from '@react-native-picker/picker';
+import { BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-camera';
+import { useEffect, useState } from 'react';
 import { Alert, Button, StyleSheet, Switch, TextInput, TouchableOpacity } from 'react-native';
 
 type TAtivo = {
   id: number
+  idconferenciaitem: number
   codlocalidade: number
   codigo: string
   status: string
@@ -20,7 +22,6 @@ type TAtivo = {
   codsubgrupo: number
   codcentrocusto: number
   codmarca: number
-  encontrado: boolean
   localidade: string
   centrocusto: string
   grupo: string
@@ -32,6 +33,8 @@ type TAtivo = {
 export default function TabTwoScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [msg, setMsg] = useState("")
+  const [conferencias, setConferencias] = useState<IConferencia[]>([])
+  const [selected, setSelected] = useState()
   const [achei, setAchei] = useState(false); 
   const [ativo, setAtivo] = useState<TAtivo>({} as TAtivo)
   const [localidade, setLocalidade] = useState("");
@@ -42,6 +45,21 @@ export default function TabTwoScreen() {
   const [encontrado, setEncontrado] = useState(false)
   const [scanned, setScanned] = useState(false);
   const [codigo, setCodigo] = useState("");
+
+  async function listConferencias() {
+    try {
+    const { data } = await api.get('conferencia')
+    if (data) {
+      setConferencias(data)
+    }
+    } catch(error) {
+      console.log(error)
+    }
+  }
+
+  useEffect(()=>{
+    listConferencias()
+  },[])
 
   if (!permission) {
     return <View />;
@@ -61,7 +79,7 @@ export default function TabTwoScreen() {
 
   const pesquisaAtivo = async (codigoAtivo: string) => {
     try {
-      const response = await api.get(`ativos/buscaativo/${codigoAtivo}`)
+      const response = await api.get(`ativos/buscaativo/${selected}/${codigoAtivo}`)
       if (response.data[0]) {
         setAtivo(response.data[0])
         setEncontrado(Boolean(response.data[0]?.encontrado))
@@ -99,25 +117,16 @@ export default function TabTwoScreen() {
   }
 
   async function updateAtivo() {
-    const dadosAtivo = {
-      id: ativo.id,
-      codlocalidade: ativo.codlocalidade,
-      codigo: ativo.codigo,
-      status: ativo.status,
-      motivo_baixa: String(ativo.motivo_baixa),
-      descricao: ativo.descricao,
-      aquisicao: ativo.aquisicao,
-      valor_aquisicao: ativo.valor_aquisicao,
-      valor_atual: ativo.valor_atual,
-      depreciacao: ativo.depreciacao,
-      codsubgrupo: ativo.codsubgrupo,
-      codcentrocusto: ativo.codcentrocusto,
-      codmarca: ativo.codmarca,
+    const dadosConferenciaItem = {
+      id: ativo.idconferenciaitem,
+      conferencia_id: Number(selected), 
+      patrimonio_id: ativo.id,
       encontrado: achei,
-      responsavel: ativo.responsavel ? String(ativo.responsavel) : ''
+      observacao: '',
+      data_verificacao: new Date().toISOString().split('T')[0]
     }
     try {
-      await api.put('ativos', dadosAtivo)
+      await api.put('conferenciaitem', dadosConferenciaItem)
       Alert.alert('Ativo atualizado com sucesso.')
     } catch (error) {
       Alert.alert(`Ocorreu um erro ao tentar atualizar: ${error}`)
@@ -126,6 +135,24 @@ export default function TabTwoScreen() {
 
   return (
     <View style={style.container}>
+      <View>
+        <Text style={style.label}>Conferência:</Text>
+        <Picker
+          style={style.select}
+          selectedValue={selected}
+          onValueChange={(itemValue) => setSelected(itemValue)}
+        >
+          <Picker.Item label="Selecione..." value={null} />
+          {conferencias.map((item) => (
+            <Picker.Item
+              key={item.id}
+              label={item.descricao}
+              value={item.id}
+            />
+          ))}
+        </Picker>
+      </View>
+
       <Text style={style.label}>Ler código:</Text>
       <CameraView
         style={style.camera}
@@ -218,7 +245,7 @@ const style = StyleSheet.create({
     padding: 16
   },
   label: {
-    marginBottom: 16
+    marginVertical: 8,
   },
   camera: {
     height: 140, 
@@ -232,6 +259,13 @@ const style = StyleSheet.create({
     alignItems: 'center', 
     gap: 12, 
     marginBottom: 16
+  },
+  select: {
+    borderWidth: 1,
+    borderColor: '#cdcdcd',
+    backgroundColor: '#787878',
+    paddingHorizontal: 8,
+    color: '#cdcdcd',
   },
   input: {
     paddingHorizontal: 8, 
